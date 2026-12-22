@@ -8,7 +8,7 @@ Reines HTML, CSS und JavaScript – kein Build-Schritt, keine Internet-Abhängig
 außer Spotify selbst. Der QR-Decoder ([jsQR](https://github.com/cozmo/jsQR),
 Apache-2.0) liegt lokal in `vendor/`.
 
-Online: <https://cedric-boy.github.io/Tabster/>
+Online: <https://tabster-scanner.netlify.app/> (GitHub Pages: <https://cedric-boy.github.io/Tabster/>)
 
 ## So wird gespielt
 

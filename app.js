@@ -6,7 +6,17 @@
   var settings = loadSettings();
 
   var $ = function (id) { return document.getElementById(id); };
-  var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  var ua = navigator.userAgent;
+  var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  var pageStart = Date.now();
+  // Chrome auf Android übergibt einen spotify:-Link nur dann ohne Rückfrage an die
+  // Spotify-App, wenn er in dieselbe 15-Sekunden-Kette wie ein Fingertipp bzw. ein
+  // eingehender Link fällt. Deshalb startet „Karte scannen“ eine echte Navigation
+  // mit Fingertipp (?scan=…), und der Timer nutzt den spotify:-Link nur innerhalb
+  // dieses Fensters. Außerhalb (und auf iPhone/Computer) öffnet der https-Link.
+  var isAndroidChrome = /Android/i.test(ua) && /Chrome\//.test(ua) &&
+    !/EdgA\/|OPR\/|SamsungBrowser\/|Firefox\/|; wv\)/.test(ua);
+  var APP_LAUNCH_WINDOW_MS = 12000;
   var video = $("video");
   var canvas = $("canvas");
   var ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -161,10 +171,11 @@
     startCountdown(settings.delay);
   }
 
-  // Öffnet Spotify über den https-Link (open.spotify.com): Auf dem Handy übernehmen
-  // App Links (Android) bzw. Universal Links (iOS) die Spotify-App ohne Rückfrage,
-  // am Computer öffnet sich der Web-Player. Ein spotify:-Link löst dagegen immer
-  // die Rückfrage „Spotify öffnen?“ des Browsers aus.
+  // Links für Fingertipps („Sofort abspielen“, „In Spotify öffnen“) zeigen auf den
+  // https-Link (open.spotify.com): Ein Fingertipp öffnet auf dem Handy ohne
+  // Rückfrage die Spotify-App (Android App Links / iOS Universal Links), am
+  // Computer den Web-Player. Ein spotify:-Link löst beim Antippen die Rückfrage
+  // „Spotify öffnen?“ aus.
   function prepareLinks() {
     var url = current ? current.webUrl : "#";
     var target = isMobile ? "_self" : "_blank";
@@ -182,7 +193,7 @@
 
   function startCountdown(seconds) {
     clearCountdown();
-    if (seconds <= 0) { showDone(); return; }
+    if (seconds <= 0) { finishCountdown(); return; }
     var left = seconds;
     renderCount(left);
     show("countdown");
@@ -190,7 +201,7 @@
       left -= 1;
       if (left <= 0) {
         clearCountdown();
-        showDone();
+        finishCountdown();
       } else {
         renderCount(left);
       }
@@ -210,19 +221,36 @@
     countdownTimer = null;
   }
 
-  // Der Countdown öffnet Spotify nicht mehr von selbst: Browser blockieren das
-  // Starten einer App aus einem Timer und fragen nach. Stattdessen erscheint der
-  // große Link "In Spotify öffnen"; ein Fingertipp öffnet die App ohne Rückfrage.
-  function showDone() {
+  // Am Ende des Countdowns öffnet sich Spotify von selbst – ohne Fingertipp.
+  // Android-Chrome bekommt den spotify:-Link, solange die Navigation in der
+  // 15-Sekunden-Kette seit dem Tipp auf „Karte scannen“ liegt; Chrome startet die
+  // App dann ohne Rückfrage. Sonst (und auf iPhone/Computer) wird der https-Link
+  // geöffnet: Er löst keine Rückfrage aus, sondern lädt open.spotify.com bzw.
+  // übergibt an die Spotify-App, wo das System den Link übernimmt.
+  function autoOpenUrl() {
+    if (!current) return null;
+    var directApp = isAndroidChrome && Date.now() - pageStart <= APP_LAUNCH_WINDOW_MS;
+    return directApp ? current.appUrl : current.webUrl;
+  }
+
+  function finishCountdown() {
     clearCountdown();
     if (!current) return;
     show("done");
+    window.location.href = autoOpenUrl();
+  }
+
+  // Startet die Kamera über eine echte Navigation mit Fingertipp, damit die
+  // 15-Sekunden-Kette für Android-Chrome neu beginnt. Beim Laden mit ?scan=…
+  // wird die Adresse gleich wieder bereinigt und die Kamera direkt gestartet.
+  function goToScan() {
+    window.location.href = window.location.pathname + "?scan=" + Date.now();
   }
 
   function nextCard() {
     current = null;
     resetLinks();
-    if (settings.autoScan) startScan();
+    if (settings.autoScan) goToScan();
     else show("start");
   }
 
@@ -253,13 +281,17 @@
 
   // ---------- Ereignisse ----------
 
-  $("btn-start").addEventListener("click", startScan);
+  $("btn-start").addEventListener("click", goToScan);
   $("file-input").addEventListener("change", function (e) {
     scanFile(e.target.files && e.target.files[0]);
     e.target.value = "";
   });
   $("btn-scan-cancel").addEventListener("click", function () { stopCamera(); show("start"); });
-  $("btn-now").addEventListener("click", showDone);
+  $("btn-now").addEventListener("click", function () {
+    // Der Link selbst öffnet Spotify (mit Fingertipp); hier nur der passende Bildschirm.
+    clearCountdown();
+    if (current) show("done");
+  });
   $("btn-cancel").addEventListener("click", function () { clearCountdown(); current = null; resetLinks(); show("start"); });
   $("btn-next").addEventListener("click", nextCard);
   $("btn-retry").addEventListener("click", nextCard);
@@ -285,6 +317,13 @@
 
   syncSettingsForm();
 
+  // Von „Karte scannen“ / „Nächste Karte“ kommend: Adresse bereinigen und Kamera starten.
+  var startScanOnLoad = /[?&]scan=/.test(window.location.search);
+  if (startScanOnLoad && window.history && history.replaceState) {
+    try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (e) { /* egal */ }
+  }
+  if (startScanOnLoad) startScan();
+
   // Für Tests in der Konsole.
-  window.hitsterScanner = { parseSpotify: parseSpotify };
+  window.hitsterScanner = { parseSpotify: parseSpotify, autoOpenUrl: autoOpenUrl };
 })();

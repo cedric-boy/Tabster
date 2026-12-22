@@ -39,15 +39,15 @@
     <section id="screen-countdown" class="screen">
       <p class="hint">Karte erkannt! Gleich geht's los&hellip;</p>
       <div id="count" class="count" aria-live="assertive">5</div>
-      <button id="btn-now" class="big-btn" type="button">Sofort abspielen</button>
+      <a id="btn-now" class="big-btn" href="#" rel="noopener">Sofort abspielen</a>
       <button id="btn-cancel" class="ghost-btn" type="button">Abbrechen</button>
     </section>
 
     <!-- Nach dem Öffnen -->
     <section id="screen-done" class="screen">
       <p class="lead">Viel Spaß beim Raten!</p>
-      <a id="link-open" class="big-btn" href="#">In Spotify öffnen</a>
-      <p class="hint small">Falls Spotify nicht von selbst aufgeht, tippe auf den Button.</p>
+      <a id="link-open" class="big-btn" href="#" rel="noopener">In Spotify öffnen</a>
+      <p class="hint small">Tippe auf den Button, um den Song in Spotify zu öffnen.</p>
       <button id="btn-next" class="big-btn secondary" type="button">Nächste Karte</button>
     </section>
 
@@ -65,10 +65,6 @@
         <label class="field">
           Countdown: <output id="delay-out">5</output> Sekunden
           <input id="delay" type="range" min="0" max="15" step="1" value="5">
-        </label>
-        <label class="field check">
-          <input id="open-web" type="checkbox">
-          Im Browser statt in der Spotify-App öffnen
         </label>
         <label class="field check">
           <input id="auto-scan" type="checkbox" checked>

@@ -6,6 +6,7 @@
   var settings = loadSettings();
 
   var $ = function (id) { return document.getElementById(id); };
+  var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   var video = $("video");
   var canvas = $("canvas");
   var ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -155,18 +156,33 @@
       show("error");
       return;
     }
-    // Link fürs spätere manuelle Öffnen vorbereiten; er bleibt bis zum Ende unsichtbar.
-    $("link-open").href = targetUrl();
+    // Links fürs Öffnen vorbereiten; sie bleiben bis zum Ende des Countdowns unsichtbar.
+    prepareLinks();
     startCountdown(settings.delay);
   }
 
-  function targetUrl() {
-    return settings.openWeb ? current.webUrl : current.appUrl;
+  // Öffnet Spotify über den https-Link (open.spotify.com): Auf dem Handy übernehmen
+  // App Links (Android) bzw. Universal Links (iOS) die Spotify-App ohne Rückfrage,
+  // am Computer öffnet sich der Web-Player. Ein spotify:-Link löst dagegen immer
+  // die Rückfrage „Spotify öffnen?“ des Browsers aus.
+  function prepareLinks() {
+    var url = current ? current.webUrl : "#";
+    var target = isMobile ? "_self" : "_blank";
+    var ids = ["btn-now", "link-open"];
+    for (var i = 0; i < ids.length; i++) {
+      $(ids[i]).href = url;
+      $(ids[i]).target = target;
+    }
+  }
+
+  function resetLinks() {
+    $("btn-now").href = "#";
+    $("link-open").href = "#";
   }
 
   function startCountdown(seconds) {
     clearCountdown();
-    if (seconds <= 0) { openSpotify(); return; }
+    if (seconds <= 0) { showDone(); return; }
     var left = seconds;
     renderCount(left);
     show("countdown");
@@ -174,7 +190,7 @@
       left -= 1;
       if (left <= 0) {
         clearCountdown();
-        openSpotify();
+        showDone();
       } else {
         renderCount(left);
       }
@@ -194,18 +210,18 @@
     countdownTimer = null;
   }
 
-  function openSpotify() {
+  // Der Countdown öffnet Spotify nicht mehr von selbst: Browser blockieren das
+  // Starten einer App aus einem Timer und fragen nach. Stattdessen erscheint der
+  // große Link "In Spotify öffnen"; ein Fingertipp öffnet die App ohne Rückfrage.
+  function showDone() {
     clearCountdown();
     if (!current) return;
     show("done");
-    // Manche Browser blockieren das automatische Öffnen ohne Fingertipp –
-    // dann bleibt der grüne Button "In Spotify öffnen".
-    window.location.href = targetUrl();
   }
 
   function nextCard() {
     current = null;
-    $("link-open").href = "#";
+    resetLinks();
     if (settings.autoScan) startScan();
     else show("start");
   }
@@ -213,12 +229,11 @@
   // ---------- Einstellungen ----------
 
   function loadSettings() {
-    var defaults = { delay: 5, openWeb: false, autoScan: true };
+    var defaults = { delay: 5, autoScan: true };
     try {
       var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
       return {
         delay: typeof saved.delay === "number" ? saved.delay : defaults.delay,
-        openWeb: typeof saved.openWeb === "boolean" ? saved.openWeb : defaults.openWeb,
         autoScan: typeof saved.autoScan === "boolean" ? saved.autoScan : defaults.autoScan
       };
     } catch (e) {
@@ -233,7 +248,6 @@
   function syncSettingsForm() {
     $("delay").value = settings.delay;
     $("delay-out").textContent = settings.delay;
-    $("open-web").checked = settings.openWeb;
     $("auto-scan").checked = settings.autoScan;
   }
 
@@ -245,8 +259,8 @@
     e.target.value = "";
   });
   $("btn-scan-cancel").addEventListener("click", function () { stopCamera(); show("start"); });
-  $("btn-now").addEventListener("click", openSpotify);
-  $("btn-cancel").addEventListener("click", function () { clearCountdown(); current = null; show("start"); });
+  $("btn-now").addEventListener("click", showDone);
+  $("btn-cancel").addEventListener("click", function () { clearCountdown(); current = null; resetLinks(); show("start"); });
   $("btn-next").addEventListener("click", nextCard);
   $("btn-retry").addEventListener("click", nextCard);
 
@@ -257,11 +271,6 @@
   $("delay").addEventListener("input", function (e) {
     settings.delay = Number(e.target.value);
     $("delay-out").textContent = settings.delay;
-    saveSettings();
-  });
-  $("open-web").addEventListener("change", function (e) {
-    settings.openWeb = e.target.checked;
-    if (current) $("link-open").href = targetUrl();
     saveSettings();
   });
   $("auto-scan").addEventListener("change", function (e) {

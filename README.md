@@ -2,24 +2,33 @@
 
 Eine kleine Web-App für selbstgemachte Hitster-Karten: QR-Code der Karte mit der
 Handykamera scannen, ein kurzer Countdown läuft (Songtitel und Link bleiben dabei
-versteckt), danach öffnet sich der Song in Spotify.
+versteckt), danach öffnet ein Fingertipp den Song in Spotify.
 
 Reines HTML, CSS und JavaScript – kein Build-Schritt, keine Internet-Abhängigkeiten
 außer Spotify selbst. Der QR-Decoder ([jsQR](https://github.com/cozmo/jsQR),
 Apache-2.0) liegt lokal in `vendor/`.
 
+Online: <https://cedric-boy.github.io/Tabster/>
+
 ## So wird gespielt
 
 1. **Karte scannen** tippen und den QR-Code in den Rahmen halten.
 2. Der Countdown läuft – mit **Abbrechen** stoppen oder mit **Sofort abspielen** abkürzen.
-3. Spotify öffnet sich mit dem Song. Geht Spotify nicht von selbst auf (manche
-   Browser erlauben das nur nach einem Fingertipp), auf **In Spotify öffnen** tippen.
+3. Nach dem Countdown auf **In Spotify öffnen** tippen. Auf dem Handy öffnet der
+   Link die Spotify-App direkt (Android App Links bzw. iOS Universal Links), ohne
+   dass der Browser nachfragt. Am Computer öffnet sich der Spotify-Web-Player in
+   einem neuen Tab.
 4. Zurück in der App: **Nächste Karte**.
+
+Warum öffnet Spotify nicht von selbst? Browser erlauben einer Seite nicht, eine
+App per Timer ohne Fingertipp zu starten – sie zeigen stattdessen eine Rückfrage
+(„Spotify öffnen?“) oder blockieren das Öffnen. Deshalb endet der Countdown mit
+dem Button **In Spotify öffnen**; erst dieser Fingertipp öffnet Spotify ohne
+Rückfrage. Bei Countdown 0 Sekunden erscheint der Button sofort.
 
 Über das Zahnrad lassen sich einstellen:
 
 - Länge des Countdowns (0–15 Sekunden, Standard 5)
-- im Browser (open.spotify.com) statt in der Spotify-App öffnen
 - ob „Nächste Karte“ direkt die Kamera startet
 
 Ohne Kamera geht es auch: **Foto vom QR-Code wählen** liest ein Bild aus der Galerie.

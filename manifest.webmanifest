@@ -1,7 +1,7 @@
 {
-  "name": "Hitster Scanner",
-  "short_name": "Hitster",
-  "description": "QR-Code einer Hitster-Karte scannen, Countdown laufen lassen und den Song in Spotify öffnen.",
+  "name": "Tabster Scanner",
+  "short_name": "Tabster Scanner",
+  "description": "QR-Code einer Spielkarte scannen, Countdown laufen lassen und den Song in Spotify öffnen.",
   "lang": "de",
   "dir": "ltr",
   "start_url": "./",

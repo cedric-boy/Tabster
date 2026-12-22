@@ -1,8 +1,8 @@
-# Hitster Scanner
+# Tabster Scanner
 
-Eine kleine Web-App für selbstgemachte Hitster-Karten: QR-Code der Karte mit der
-Handykamera scannen, ein kurzer Countdown läuft (Songtitel und Link bleiben dabei
-versteckt), danach öffnet sich der Song in Spotify.
+Eine kleine Web-App für selbstgemachte Spielkarten mit QR-Code: QR-Code der Karte
+mit der Handykamera scannen, ein kurzer Countdown läuft (Songtitel und Link
+bleiben dabei versteckt), danach öffnet sich der Song in Spotify.
 
 Reines HTML, CSS und JavaScript – kein Build-Schritt, keine Internet-Abhängigkeiten
 außer Spotify selbst. Der QR-Decoder ([jsQR](https://github.com/cozmo/jsQR),
@@ -66,15 +66,15 @@ bietet Chrome auf Android sie als installierbare App an:
    (je nach Chrome-Version heißt der Eintrag **Zum Startbildschirm hinzufügen**).
 3. **Installieren** bzw. **Hinzufügen** bestätigen.
 
-Auf dem Startbildschirm erscheint das Symbol „Hitster“; von dort öffnet sich die
-App in einem eigenen Fenster ohne Adressleiste. Auf dem iPhone geht es über
-**Teilen → Zum Home-Bildschirm**.
+Auf dem Startbildschirm erscheint das Symbol „Tabster Scanner“; von dort öffnet
+sich die App in einem eigenen Fenster ohne Adressleiste. Auf dem iPhone geht es
+über **Teilen → Zum Home-Bildschirm**.
 
 ### Möglichkeit 1: kostenloser statischer Hoster (am einfachsten)
 
-Den ganzen Ordner (`index.html`, `app.js`, `style.css`, `vendor/`) bei einem
-kostenlosen Hoster für statische Seiten hochladen, der automatisch https liefert,
-zum Beispiel:
+Den ganzen Ordner (`index.html`, `app.js`, `style.css`, `vendor/`,
+`manifest.webmanifest`, `icon-*.png`) bei einem kostenlosen Hoster für statische
+Seiten hochladen, der automatisch https liefert, zum Beispiel:
 
 - **Netlify Drop** (app.netlify.com/drop): Ordner ins Browserfenster ziehen, fertig.
 - **GitHub Pages**: Dateien in ein Repository legen und Pages aktivieren.

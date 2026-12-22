@@ -1,4 +1,4 @@
-/* Hitster Scanner – QR-Code scannen, Countdown, dann Spotify öffnen. */
+/* Tabster Scanner – QR-Code scannen, Countdown, dann Spotify öffnen. */
 (function () {
   "use strict";
 

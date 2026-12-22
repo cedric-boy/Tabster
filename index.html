@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14101f">
+  <title>Hitster Scanner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <header class="top">
+      <h1>Hitster Scanner</h1>
+      <button id="btn-settings" class="icon-btn" type="button" aria-label="Einstellungen">&#9881;</button>
+    </header>
+
+    <!-- Startbildschirm -->
+    <section id="screen-start" class="screen active">
+      <p class="lead">Karte umdrehen, QR-Code scannen &ndash; nach einem kurzen Countdown startet der Song in Spotify.</p>
+      <button id="btn-start" class="big-btn" type="button">Karte scannen</button>
+      <label class="file-btn">
+        <input id="file-input" type="file" accept="image/*">
+        Foto vom QR-Code wählen
+      </label>
+      <p id="start-msg" class="msg" role="status"></p>
+    </section>
+
+    <!-- Kamera -->
+    <section id="screen-scan" class="screen">
+      <div class="viewfinder">
+        <video id="video" playsinline muted></video>
+        <div class="frame" aria-hidden="true"></div>
+      </div>
+      <p class="hint">Halte den QR-Code der Karte in den Rahmen.</p>
+      <button id="btn-scan-cancel" class="ghost-btn" type="button">Abbrechen</button>
+    </section>
+
+    <!-- Countdown: zeigt bewusst keinen Songtitel und keinen Link -->
+    <section id="screen-countdown" class="screen">
+      <p class="hint">Karte erkannt! Gleich geht's los&hellip;</p>
+      <div id="count" class="count" aria-live="assertive">5</div>
+      <button id="btn-now" class="big-btn" type="button">Sofort abspielen</button>
+      <button id="btn-cancel" class="ghost-btn" type="button">Abbrechen</button>
+    </section>
+
+    <!-- Nach dem Öffnen -->
+    <section id="screen-done" class="screen">
+      <p class="lead">Viel Spaß beim Raten!</p>
+      <a id="link-open" class="big-btn" href="#">In Spotify öffnen</a>
+      <p class="hint small">Falls Spotify nicht von selbst aufgeht, tippe auf den Button.</p>
+      <button id="btn-next" class="big-btn secondary" type="button">Nächste Karte</button>
+    </section>
+
+    <!-- Kein Spotify-Link -->
+    <section id="screen-error" class="screen">
+      <p class="lead">Das ist kein Spotify-Song.</p>
+      <p id="error-detail" class="hint"></p>
+      <button id="btn-retry" class="big-btn" type="button">Nochmal scannen</button>
+    </section>
+
+    <!-- Einstellungen -->
+    <dialog id="settings">
+      <form method="dialog">
+        <h2>Einstellungen</h2>
+        <label class="field">
+          Countdown: <output id="delay-out">5</output> Sekunden
+          <input id="delay" type="range" min="0" max="15" step="1" value="5">
+        </label>
+        <label class="field check">
+          <input id="open-web" type="checkbox">
+          Im Browser statt in der Spotify-App öffnen
+        </label>
+        <label class="field check">
+          <input id="auto-scan" type="checkbox" checked>
+          &bdquo;Nächste Karte&ldquo; startet gleich die Kamera
+        </label>
+        <button class="big-btn" value="close">Fertig</button>
+      </form>
+    </dialog>
+  </main>
+
+  <canvas id="canvas" hidden></canvas>
+  <script src="vendor/jsQR.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

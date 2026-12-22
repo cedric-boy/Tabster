@@ -56,6 +56,20 @@ Browser geben die Kamera nur auf Seiten frei, die über **https://** oder
 **localhost** laufen. Eine einfach per WLAN-Adresse (`http://192.168.…`) geöffnete
 Seite darf die Kamera nicht nutzen – dann bleibt nur „Foto vom QR-Code wählen“.
 
+### Als App auf dem Startbildschirm (Android/Chrome)
+
+Die Seite bringt ein Web-App-Manifest (`manifest.webmanifest`) mit Icon mit, deshalb
+bietet Chrome auf Android sie als installierbare App an:
+
+1. <https://tabster-scanner.netlify.app/> in Chrome öffnen.
+2. Oben rechts auf das Dreipunkt-Menü tippen und **App installieren** wählen
+   (je nach Chrome-Version heißt der Eintrag **Zum Startbildschirm hinzufügen**).
+3. **Installieren** bzw. **Hinzufügen** bestätigen.
+
+Auf dem Startbildschirm erscheint das Symbol „Hitster“; von dort öffnet sich die
+App in einem eigenen Fenster ohne Adressleiste. Auf dem iPhone geht es über
+**Teilen → Zum Home-Bildschirm**.
+
 ### Möglichkeit 1: kostenloser statischer Hoster (am einfachsten)
 
 Den ganzen Ordner (`index.html`, `app.js`, `style.css`, `vendor/`) bei einem
